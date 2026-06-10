@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Reputação Local & Avaliação</title>
+    <!-- Fontes do Google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Variáveis CSS para personalização */
+        :root {
+            --cor-primaria: #2563eb;
+            --cor-primaria-hover: #1d4ed8;
+            --cor-fundo: #f8fafc;
+            --cor-texto: #1e293b;
+            --cor-texto-secundario: #64748b;
+            --cor-borda: #e2e8f0;
+            --cor-sucesso: #22c55e;
+            --cor-alerta: #eab308;
+            --cor-erro: #ef4444;
+            --cor-card: #ffffff;
+            --fonte-principal: 'Montserrat', sans-serif;
+            --raio-borda: 12px;
+            --sombra: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        /* Resets básicos */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--fonte-principal);
+            background-color: var(--cor-fundo);
+            color: var(--cor-texto);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Utilitários Gerais */
+        .oculto { display: none !important; }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .container-estreito {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 2rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        /* Tipografia */
+        h1, h2, h3 { font-weight: 700; color: var(--cor-texto); }
+        .texto-centro { text-align: center; }
+        
+        /* Botões */
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: center;
+            border-radius: var(--raio-borda);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        .btn-primario {
+            background-color: var(--cor-primaria);
+            color: white;
+        }
+        .btn-primario:hover {
+            background-color: var(--cor-primaria-hover);
+            transform: translateY(-1px);
+        }
+        .btn-grande {
+            padding: 1rem 2rem;
+            font-size: 1.125rem;
+            width: 100%;
+        }
+
+        /* =========================================
+           PARTE 1 - PAINEL (DASHBOARD)
+           ========================================= */
+        #painel {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .cabecalho-painel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            background: var(--cor-card);
+            padding: 1.5rem;
+            border-radius: var(--raio-borda);
+            box-shadow: var(--sombra);
+        }
+
+        .input-grupo {
+            display: flex;
+            gap: 0.5rem;
+            flex: 1;
+            max-width: 500px;
+        }
+
+        .input-grupo input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid var(--cor-borda);
+            border-radius: var(--raio-borda);
+            font-size: 1rem;
+            outline: none;
+        }
+        .input-grupo input:focus {
+            border-color: var(--cor-primaria);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+        }
+
+        .grid-metricas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card-metrica {
+            background: var(--cor-card);
+            padding: 1.5rem;
+            border-radius: var(--raio-borda);
+            box-shadow: var(--sombra);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .card-metrica .titulo {
+            font-size: 0.875rem;
+            color: var(--cor-texto-secundario);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .card-metrica .valor {
+            font-size: 2.5rem;
+            font-weight: 800;
+        }
+        
+        .valor-sucesso { color: var(--cor-sucesso); }
+        .valor-alerta { color: var(--cor-alerta); }
+        .valor-erro { color: var(--cor-erro); }
+
+        .alerta-container {
+            background-color: #fef2f2;
+            border-left: 4px solid var(--cor-erro);
+            padding: 1rem;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: #991b1b;
+            font-weight: 500;
+        }
+
+        .grid-conteudo {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .grid-conteudo { grid-template-columns: 1fr; }
+            .cabecalho-painel { flex-direction: column; align-items: stretch; }
+        }
+
+        .card {
+            background: var(--cor-card);
+            padding: 1.5rem;
+            border-radius: var(--raio-borda);
+            box-shadow: var(--sombra);
+        }
+
+        .card h3 {
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--cor-borda);
+        }
+
+        /* Lista de Avaliações */
+        .lista-avaliacoes {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .avaliacao-item {
+            border: 1px solid var(--cor-borda);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .avaliacao-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .avaliacao-nome { font-weight: 600; }
+        .avaliacao-data { color: var(--cor-texto-secundario); font-size: 0.875rem; }
+        .estrelas { color: var(--cor-alerta); font-size: 1.1rem; letter-spacing: 2px;}
+        .estrelas.interativas {
+            font-size: 3rem;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .avaliacao-texto { margin-top: 0.5rem; }
+        
+        .avaliacao-resposta {
+            margin-top: 1rem;
+            background-color: var(--cor-fundo);
+            padding: 1rem;
+            border-radius: 6px;
+            border-left: 3px solid var(--cor-primaria);
+            font-size: 0.9rem;
+        }
+
+        /* Gráfico de Barras */
+        .linha-grafico {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .label-grafico { width: 40px; font-weight: 500; }
+        .barra-container {
+            flex: 1;
+            height: 12px;
+            background-color: var(--cor-borda);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .barra-preenchimento {
+            height: 100%;
+            background-color: var(--cor-alerta);
+            border-radius: 6px;
+        }
+        .valor-grafico { width: 30px; text-align: right; font-size: 0.875rem; color: var(--cor-texto-secundario); }
+
+        /* Nuvem de Tags */
+        .nuvem-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .tag {
+            background-color: var(--cor-fundo);
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            border: 1px solid var(--cor-borda);
+        }
+
+
+        /* =========================================
+           PARTE 2 - LANDING PAGE (CLIENTE)
+           ========================================= */
+        #landing-page {
+            background-color: #E6E4DF; /* Cinza Beige Sofisticado */
+            background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23000000' fill-opacity='0.03' fill-rule='evenodd'%3E%3Ccircle cx='3' cy='3' r='3'/%3E%3Ccircle cx='13' cy='13' r='3'/%3E%3C/g%3E%3C/svg%3E");
+            position: relative;
+            overflow: hidden;
+            min-height: 100vh;
+        }
+
+        /* Container Alto Padrão Escuro */
+        .lp-container {
+            background: rgba(10, 25, 47, 0.95); /* Azul Escuro Profundo e Sofisticado */
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(197, 160, 89, 0.3); /* Bronze antigo sutil */
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.4);
+            border-radius: 12px; /* Menos arredondado para mais seriedade */
+            padding: 2.5rem 3.5rem; /* Reduzido o padding vertical (topo/base) para encolher o quadro */
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            color: #fdfbf7; /* Branco Marfim Acetinado */
+        }
+
+        .lp-container .lp-titulo, .lp-container h2 {
+            font-family: 'Playfair Display', serif; /* Fonte serifada luxuosa com excelente legibilidade em telas */
+            color: #ffffff; /* Branco puro para máximo contraste */
+            letter-spacing: 0.5px;
+            font-weight: 600; /* Mais grossa e visível */
+            font-size: 2.3rem; /* Levemente reduzido para não quebrar tantas linhas */
+            text-transform: none; /* Caixa baixa e alta */
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); /* Sombra sutil para destacar do fundo */
+        }
+
+        .lp-container .lp-subtitulo, .lp-container p {
+            color: #e2dfd8; /* Tom mais claro para melhor leitura no fundo azul escuro */
+            font-size: 1.25rem; /* Fonte aumentada */
+            font-weight: 300;
+            line-height: 1.7;
+        }
+
+        /* Animação do Passarinho */
+        .passarinho-voador {
+            position: absolute;
+            top: 15%;
+            left: -150px;
+            width: 100px; /* Um pouco maior */
+            height: auto;
+            opacity: 1; /* Totalmente visível */
+            animation: vooPassarinho 24s ease-in-out infinite;
+            z-index: 1;
+            pointer-events: none;
+            /* Sombra elegante e profunda para dar muito destaque e efeito 3D no fundo claro */
+            filter: drop-shadow(0 20px 15px rgba(10, 25, 47, 0.25)) contrast(1.1);
+        }
+
+        @keyframes vooPassarinho {
+            0%   { transform: translateX(-150px) translateY(0) scaleX(1) rotate(-5deg); }
+            45%  { transform: translateX(110vw) translateY(-40px) scaleX(1) rotate(5deg); }
+            50%  { transform: translateX(110vw) translateY(-40px) scaleX(-1) rotate(-5deg); }
+            95%  { transform: translateX(-150px) translateY(20px) scaleX(-1) rotate(5deg); }
+            100% { transform: translateX(-150px) translateY(20px) scaleX(1) rotate(-5deg); }
+        }
+
+        /* Animação Interna: Ilusão de Bater as Asas (Squash and Stretch) */
+        .img-passarinho {
+            width: 100%;
+            height: auto;
+            transform-origin: center center;
+            animation: baterAsas 0.45s ease-in-out infinite;
+        }
+
+        @keyframes baterAsas {
+            0%   { transform: scaleY(1) translateY(0); }
+            50%  { transform: scaleY(0.7) translateY(10px); }
+            100% { transform: scaleY(1) translateY(0); }
+        }
+
+        .passarinho-voador-2 {
+            position: absolute;
+            top: 65%;
+            left: -150px;
+            width: 65px; /* Levemente maior */
+            height: auto;
+            opacity: 0.85; /* Muito mais visível que antes */
+            animation: vooPassarinho2 30s ease-in-out infinite;
+            animation-delay: 6s; /* Começa a voar depois */
+            z-index: 1;
+            pointer-events: none;
+            /* Sombra menor simulando distância */
+            filter: drop-shadow(0 10px 10px rgba(10, 25, 47, 0.15)) contrast(1.1);
+        }
+
+        @keyframes vooPassarinho2 {
+            0%   { transform: translateX(110vw) translateY(0) scaleX(-1) rotate(-8deg); }
+            45%  { transform: translateX(-150px) translateY(60px) scaleX(-1) rotate(8deg); }
+            50%  { transform: translateX(-150px) translateY(60px) scaleX(1) rotate(-8deg); }
+            95%  { transform: translateX(110vw) translateY(-30px) scaleX(1) rotate(8deg); }
+            100% { transform: translateX(110vw) translateY(-30px) scaleX(-1) rotate(-8deg); }
+        }
+
+        .lp-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .lp-logo {
+            max-width: 100%;
+            max-height: 140px;
+            margin-bottom: 1.5rem;
+            display: none; /* Só mostra se configurado */
+            object-fit: contain; /* Evita cortar a logo */
+        }
+
+        .lp-titulo {
+            font-size: 2rem;
+            color: var(--cor-texto);
+            margin-bottom: 0.5rem;
+            font-weight: 800;
+        }
+
+        .lp-subtitulo {
+            font-size: 1.125rem;
+            color: var(--cor-texto-secundario);
+        }
+
+        /* Estrelas Interativas */
+        .seletor-estrelas {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 2rem 0;
+            flex-direction: row-reverse; /* Hack para hover funcionar na esquerda */
+        }
+
+        .estrela-click {
+            color: var(--cor-borda);
+            font-size: 3.5rem;
+            cursor: pointer;
+            transition: transform 0.2s, color 0.2s;
+        }
+
+        .seletor-estrelas .estrela-click:hover,
+        .seletor-estrelas .estrela-click:hover ~ .estrela-click {
+            color: var(--cor-alerta);
+            transform: scale(1.1);
+        }
+        
+        .seletor-estrelas.selecionado .estrela-click {
+            color: var(--cor-alerta);
+        }
+        .seletor-estrelas.selecionado .estrela-click.inativa {
+            color: var(--cor-borda);
+        }
+
+        /* Passos */
+        .passo-content {
+            background: transparent;
+            padding: 2rem;
+            border-radius: var(--raio-borda);
+            text-align: center;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .campo-texto {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid rgba(197, 169, 122, 0.4);
+            border-radius: var(--raio-borda);
+            font-size: 1.125rem;
+            font-family: var(--fonte-principal);
+            resize: vertical;
+            min-height: 120px;
+            margin-bottom: 1rem;
+            outline: none;
+            background: rgba(0, 0, 0, 0.2);
+            color: #f1f1f1;
+        }
+
+        .campo-texto::placeholder {
+            color: #888;
+        }
+
+        .campo-texto:focus {
+            border-color: #c5a97a;
+            box-shadow: 0 0 0 2px rgba(197, 169, 122, 0.2);
+        }
+
+        .emoji-grande {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Footer Social Alto Padrão */
+        .lp-social-footer {
+            margin-top: 2.5rem; /* Reduzido para não esticar tanto o quadro */
+            padding-top: 2rem;
+            border-top: 1px solid rgba(197, 160, 89, 0.2);
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .social-btn {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .social-btn:hover {
+            color: #c5a97a;
+            transform: translateY(-2px);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- =======================================================
+         DADOS DE CONFIGURAÇÃO - EDITE AQUI!
+         ======================================================= -->
+    <script>
+        const CONFIG = {
+            nomenegocio: "Imóveis Vila Real",
+            logourl: "./logo.png", // Imagem do logotipo
+            corprimaria: "#c5a059", // Bronze Antigo
+            linkgoogle: "https://g.page/r/CU9quJGarENmEAI/review",
+            emailcontato: "seuemail@dominio.com",
+            mensagemboas_vindas: "Agradecemos a confiança em escolher a Vila Real. Sua percepção sobre nossos serviços nos ajuda a manter o padrão de excelência que você merece.",
+            googleApiKey: "AIzaSyAS3oVDYW6W39lSc74s-xpjB2bP3lPofhQ", // ATENÇÃO: Restrinja essa chave no Google Cloud (HTTP Referrers)
+            termoDeBusca: "Nome do Seu Negócio Cidade", // Ex: "Restaurante X São Paulo" para a API encontrar mais facilmente
+            formspreeUrl: "", // Para receber e-mails das avaliações ruins, crie uma conta gratuita em formspree.io e cole o link aqui (ex: https://formspree.io/f/xyzaqwer)
+            linkInstagram: "https://www.instagram.com/imoveisvilareal/",
+            linkWhatsapp: "https://wa.me/5511996896640",
+            linkSite: "https://imoveisvilarealdeitu.com.br/"
+        };
+        
+        // Aplica a cor primária
+        document.documentElement.style.setProperty('--cor-primaria', CONFIG.corprimaria);
+        // Calcula um tom mais escuro para o hover
+        document.documentElement.style.setProperty('--cor-primaria-hover', CONFIG.corprimaria);
+    </script>
+
+
+    <!-- =======================================================
+         PARTE 1: PAINEL DO PROPRIETÁRIO
+         ======================================================= -->
+    <div id="painel" class="container oculto">
+        <div class="cabecalho-painel">
+            <div>
+                <h1>Painel de Reputação</h1>
+                <p style="color: var(--cor-texto-secundario)">Visão geral das avaliações do seu negócio</p>
+            </div>
+            <div class="input-grupo">
+                <input type="text" id="input-negocio" placeholder="Cole o link do Google Meu Negócio..." value="https://google.com/maps/place/Exemplo">
+                <button class="btn btn-primario" onclick="simularBusca()">Analisar</button>
+            </div>
+            <div>
+                <button class="btn" style="background: white; border: 1px solid var(--cor-borda);" onclick="copiarLinkAvaliador()">
+                    🔗 Copiar Link de Avaliação
+                </button>
+            </div>
+        </div>
+
+        <div id="alerta-critico" class="alerta-container oculto">
+            <span style="font-size: 1.5rem;">⚠️</span>
+            <div>
+                <strong>Atenção!</strong> Você tem 2 avaliações de 1 ou 2 estrelas sem resposta. <a href="#" style="color: inherit">Ver avaliações</a>
+            </div>
+        </div>
+
+        <div class="grid-metricas">
+            <div class="card-metrica">
+                <div class="titulo">Nota Média</div>
+                <div class="valor valor-sucesso" id="dash-nota">4.8<span style="font-size: 1.5rem; color: var(--cor-alerta)">★</span></div>
+            </div>
+            <div class="card-metrica">
+                <div class="titulo">Total de Avaliações</div>
+                <div class="valor" id="dash-total">142</div>
+            </div>
+            <div class="card-metrica">
+                <div class="titulo">Taxa de Resposta</div>
+                <div class="valor valor-sucesso" id="dash-taxa">92%</div>
+            </div>
+        </div>
+
+        <div class="grid-conteudo">
+            <div class="card">
+                <h3>Últimas 5 Avaliações</h3>
+                <div class="lista-avaliacoes" id="dash-lista-avaliacoes">
+                    <!-- Preenchido via JS -->
+                </div>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <div class="card">
+                    <h3>Distribuição de Notas</h3>
+                    <div id="dash-distribuicao">
+                        <!-- Preenchido via JS -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Palavras Frequentes</h3>
+                    <div class="nuvem-tags" id="dash-tags">
+                        <span class="tag">comida (45)</span>
+                        <span class="tag">atendimento (32)</span>
+                        <span class="tag">ambiente (28)</span>
+                        <span class="tag">preço (15)</span>
+                        <span class="tag">demora (4)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =======================================================
+         PARTE 2: LANDING PAGE DE AVALIAÇÃO (CLIENTE)
+         ======================================================= -->
+    <div id="landing-page" class="container-estreito oculto">
+        
+        <!-- Pássaro Animado ao fundo (Imagem Oficial com Wrapper) -->
+        <div class="passarinho-voador">
+            <img class="img-passarinho" src="./passarinho.png" alt="Passarinho">
+        </div>
+        <div class="passarinho-voador-2">
+            <img class="img-passarinho" src="./passarinho.png" alt="Passarinho Secundário">
+        </div>
+
+        <div class="lp-container">
+            <div class="lp-header">
+                <img id="lp-logo" class="lp-logo" src="" alt="Logo do Negócio">
+                <h1 class="lp-titulo" id="lp-nome">Nome do Negócio</h1>
+            </div>
+
+            <!-- PASSO 1: Selecionar Estrelas -->
+            <div id="passo-1" class="passo-content">
+                <h2 class="lp-subtitulo" id="lp-boasvindas">Como foi sua experiência?</h2>
+                
+                <div class="seletor-estrelas" id="seletor">
+                    <!-- Ordem reversa para o CSS hover (til) funcionar da esquerda pra direita -->
+                    <span class="estrela-click" data-valor="5">★</span>
+                    <span class="estrela-click" data-valor="4">★</span>
+                    <span class="estrela-click" data-valor="3">★</span>
+                    <span class="estrela-click" data-valor="2">★</span>
+                    <span class="estrela-click" data-valor="1">★</span>
+                </div>
+            </div>
+
+            <!-- PASSO 2A: Feedback Positivo (4 ou 5 estrelas) -->
+            <div id="passo-2-positivo" class="passo-content oculto">
+                <h2 style="margin-bottom: 1rem;">Que ótimo!</h2>
+                <p style="font-size: 1.125rem; color: var(--cor-texto-secundario); margin-bottom: 2rem;">
+                    Você pode nos ajudar muito deixando sua avaliação no Google. É rápido e fácil.
+                </p>
+                <a id="btn-google" href="#" target="_blank" class="btn btn-primario btn-grande" onclick="irParaPasso3()">
+                    Deixar avaliação no Google
+                </a>
+            </div>
+
+            <!-- PASSO 2B: Feedback Negativo (1 a 3 estrelas) -->
+            <div id="passo-2-negativo" class="passo-content oculto">
+                <h2 style="margin-bottom: 1rem;">Sentimos muito.</h2>
+                <p style="font-size: 1.125rem; color: var(--cor-texto-secundario); margin-bottom: 1.5rem;">
+                    Queremos melhorar. Pode nos contar o que aconteceu?
+                </p>
+                <textarea class="campo-texto" id="texto-feedback" placeholder="Escreva aqui o que podemos melhorar..."></textarea>
+                <button class="btn btn-primario btn-grande" onclick="enviarFeedbackInterno()">Enviar</button>
+            </div>
+
+            <!-- PASSO 3: Agradecimento -->
+            <div id="passo-3" class="passo-content oculto">
+                <h2 style="margin-bottom: 1rem;">Muito obrigado.</h2>
+                <p style="font-size: 1.125rem; color: var(--cor-texto-secundario);">
+                    Agradecemos o seu tempo. Sua opinião é muito importante para nós.
+                </p>
+            </div>
+
+            <!-- Redes Sociais Footer -->
+            <div class="lp-social-footer">
+                <a href="#" id="link-instagram" target="_blank" class="social-btn" title="Instagram">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    Instagram
+                </a>
+                <a href="#" id="link-whatsapp" target="_blank" class="social-btn" title="WhatsApp">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                    WhatsApp
+                </a>
+                <a href="#" id="link-site" target="_blank" class="social-btn" title="Nosso Site">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                    Website
+                </a>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =======================================================
+         LÓGICA DA APLICAÇÃO (JAVASCRIPT)
+         ======================================================= -->
+    <script>
+        // --- INICIALIZAÇÃO DA ROTA ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const modo = urlParams.get('modo');
+
+            if (modo === 'avaliar') {
+                iniciarLandingPage();
+            } else {
+                iniciarPainel();
+            }
+        });
+
+        // --- LÓGICA DO PAINEL (PARTE 1) ---
+        function iniciarPainel() {
+            document.getElementById('painel').classList.remove('oculto');
+            // Inicia a busca automaticamente após meio segundo
+            setTimeout(simularBusca, 500);
+        }
+
+        function copiarLinkAvaliador() {
+            // Pega a URL atual sem os parâmetros e adiciona ?modo=avaliar
+            const urlBase = window.location.href.split('?')[0];
+            const urlAvaliador = `${urlBase}?modo=avaliar`;
+            
+            navigator.clipboard.writeText(urlAvaliador).then(() => {
+                alert("Link copiado! Envie este link para seus clientes:\n\n" + urlAvaliador);
+            }).catch(err => {
+                alert("Erro ao copiar link: " + err);
+            });
+        }
+
+        function renderizarDadosReaisNewAPI(place) {
+            document.getElementById('dash-nota').innerHTML = `${place.rating || 0}<span style="font-size: 1.5rem; color: var(--cor-alerta)">★</span>`;
+            document.getElementById('dash-total').innerText = place.userRatingCount || 0;
+            
+            document.getElementById('dash-taxa').innerText = "N/D*";
+            document.getElementById('dash-distribuicao').innerHTML = "<p style='font-size: 0.875rem; color: var(--cor-texto-secundario); padding-top: 1rem;'><em>* A distribuição detalhada de estrelas e a taxa de respostas não são fornecidas abertamente pela API pública do Google.</em></p>";
+
+            const avaliacoes = place.reviews || [];
+            let htmlAvaliacoes = '';
+            
+            if(avaliacoes.length > 0) {
+                htmlAvaliacoes = avaliacoes.map(av => {
+                    const nome = av.authorAttribution ? av.authorAttribution.displayName : "Anônimo";
+                    const dataStr = av.relativePublishTimeDescription || "";
+                    const nota = av.rating || 0;
+                    const texto = av.text || '<em>Avaliação sem texto.</em>';
+
+                    return `
+                    <div class="avaliacao-item">
+                        <div class="avaliacao-header">
+                            <span class="avaliacao-nome">${nome}</span>
+                            <span class="avaliacao-data">${dataStr}</span>
+                        </div>
+                        <div class="estrelas">${'★'.repeat(nota)}${'☆'.repeat(5-nota)}</div>
+                        <p class="avaliacao-texto">${texto}</p>
+                    </div>
+                    `;
+                }).join('');
+                document.getElementById('alerta-critico').classList.add('oculto');
+            } else {
+                htmlAvaliacoes = "<p>Nenhuma avaliação recente encontrada com texto.</p>";
+            }
+
+            document.getElementById('dash-lista-avaliacoes').innerHTML = htmlAvaliacoes;
+        }
+
+        async function simularBusca() {
+            const btn = document.querySelector('.cabecalho-painel .btn-primario');
+            const textoOriginal = btn.innerText;
+            btn.innerText = "Buscando API...";
+            btn.disabled = true;
+            
+            try {
+                if (!window.google || !window.google.maps || !window.google.maps.importLibrary) {
+                    ((g)=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({
+                      key: CONFIG.googleApiKey,
+                      v: "weekly",
+                      language: "pt-BR"
+                    });
+                }
+
+                const { Place } = await google.maps.importLibrary("places");
+                
+                const termo = document.getElementById('input-negocio').value;
+                const queryText = (termo && termo !== "https://google.com/maps/place/Exemplo") ? termo : (CONFIG.termoDeBusca || CONFIG.nomenegocio);
+
+                const request = {
+                    textQuery: queryText,
+                    fields: ['id', 'displayName'],
+                };
+
+                const { places } = await Place.searchByText(request);
+
+                if (places && places.length > 0) {
+                    const place = places[0];
+                    await place.fetchFields({ fields: ['displayName', 'rating', 'userRatingCount', 'reviews'] });
+                    renderizarDadosReaisNewAPI(place);
+                } else {
+                    alert("Negócio não encontrado na API. Tente buscar pelo nome EXATO ou verifique o termo de busca.");
+                }
+
+            } catch (err) {
+                if(err.message && err.message.includes('ApiNotActivatedMapError')) {
+                    alert("⚠️ O Google bloqueou sua chave.\nVocê precisa ir no painel do Google Cloud e ATIVAR duas bibliotecas para essa chave:\n1. Maps JavaScript API\n2. Places API (New)");
+                } else if(err.name === 'MapsRequestError' || (err.message && err.message.includes('billing'))) {
+                    alert("⚠️ Erro de Faturamento. O Google Cloud exige que a conta tenha um cartão de crédito cadastrado (mesmo para o uso gratuito) para a busca funcionar.");
+                } else {
+                    alert("Erro ao conectar com o Google: " + err.message);
+                }
+                console.error("Erro na API:", err);
+            } finally {
+                btn.innerText = textoOriginal;
+                btn.disabled = false;
+            }
+        }
+
+        // --- LÓGICA DA LANDING PAGE (PARTE 2) ---
+        function iniciarLandingPage() {
+            document.getElementById('landing-page').classList.remove('oculto');
+            // Remove a cor de fundo padrão para usar o gradiente CSS
+            document.body.style.background = "transparent";
+            
+            // Aplica as configurações do CONFIG
+            document.getElementById('lp-nome').innerText = "SUA OPINIÃO É FUNDAMENTAL";
+            document.getElementById('lp-boasvindas').innerHTML = CONFIG.mensagemboas_vindas;
+            
+            if (CONFIG.logourl) {
+                const logo = document.getElementById('lp-logo');
+                logo.src = CONFIG.logourl;
+                logo.style.display = "inline-block";
+            }
+
+            document.getElementById('btn-google').href = CONFIG.linkgoogle;
+            
+            // Configura os links do rodapé social
+            document.getElementById('link-instagram').href = CONFIG.linkInstagram || "#";
+            document.getElementById('link-whatsapp').href = CONFIG.linkWhatsapp || "#";
+            document.getElementById('link-site').href = CONFIG.linkSite || "#";
+
+            // Configura os cliques nas estrelas
+            const estrelas = document.querySelectorAll('.estrela-click');
+            const seletor = document.getElementById('seletor');
+
+            estrelas.forEach(estrela => {
+                estrela.addEventListener('click', function() {
+                    const valor = parseInt(this.getAttribute('data-valor'));
+                    
+                    // Fixa visualmente as estrelas selecionadas
+                    seletor.classList.add('selecionado');
+                    estrelas.forEach(e => {
+                        if (parseInt(e.getAttribute('data-valor')) <= valor) {
+                            e.classList.remove('inativa');
+                        } else {
+                            e.classList.add('inativa');
+                        }
+                    });
+
+                    // Oculta Passo 1 e vai para o Passo 2 após pequeno delay
+                    setTimeout(() => {
+                        document.getElementById('passo-1').classList.add('oculto');
+                        
+                        if (valor >= 4) {
+                            document.getElementById('passo-2-positivo').classList.remove('oculto');
+                        } else {
+                            document.getElementById('passo-2-negativo').classList.remove('oculto');
+                        }
+                    }, 500);
+                });
+            });
+        }
+
+        function irParaPasso3() {
+            document.getElementById('passo-2-positivo').classList.add('oculto');
+            document.getElementById('passo-3').classList.remove('oculto');
+        }
+
+        async function enviarFeedbackInterno() {
+            const texto = document.getElementById('texto-feedback').value;
+            if(!texto.trim()) {
+                alert("Por favor, digite alguma mensagem.");
+                return;
+            }
+            
+            const btn = document.querySelector('#passo-2-negativo button');
+            btn.innerText = "Enviando...";
+            btn.disabled = true;
+
+            try {
+                if (CONFIG.formspreeUrl && CONFIG.formspreeUrl.trim() !== "") {
+                    // Envia para o Formspree
+                    const response = await fetch(CONFIG.formspreeUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            email_destino: CONFIG.emailcontato,
+                            mensagem: texto,
+                            origem: "Feedback Negativo - " + CONFIG.nomenegocio
+                        })
+                    });
+                    if (!response.ok) {
+                        throw new Error("Erro no Formspree");
+                    }
+                } else {
+                    // Simulação se não configurou Formspree
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    console.log("Formspree não configurado. Feedback recebido localmente:", texto);
+                }
+
+                document.getElementById('passo-2-negativo').classList.add('oculto');
+                document.getElementById('passo-3').classList.remove('oculto');
+            } catch (err) {
+                alert("Ocorreu um erro ao enviar. Tente novamente mais tarde.");
+                console.error(err);
+            } finally {
+                btn.innerText = "Enviar Mensagem Privada para a Gerência";
+                btn.disabled = false;
+            }
+        }
+    </script>
+
+    <!-- 
+    =======================================================
+    INSTRUÇÕES DE USO (Para o dono do negócio)
+    =======================================================
+    
+    1. COMO CONFIGURAR:
+       Abra este arquivo index.html em um editor de texto simples (como Bloco de Notas ou VS Code).
+       Logo após o bloco <style>, procure pela tag <script> onde está escrito "DADOS DE CONFIGURAÇÃO - EDITE AQUI!".
+       Altere as informações dentro das aspas do objeto "CONFIG" com os dados do seu negócio:
+       - nomenegocio: O nome que vai aparecer na tela.
+       - logourl: (Opcional) Link para uma imagem do seu logotipo.
+       - corprimaria: A cor principal dos botões (use formato HEX, ex: #ff0000).
+       - linkgoogle: O link de avaliação direta do seu Google Meu Negócio.
+       - emailcontato: Seu e-mail para receber as reclamações (notas baixas).
+       - mensagemboas_vindas: Mensagem inicial que aparece para o cliente.
+       
+    2. COMO HOSPEDAR GRÁTIS:
+       A maneira mais fácil e gratuita de colocar isso no ar é usando o Netlify:
+       a. Crie uma conta gratuita em https://app.netlify.com/drop
+       b. Crie uma pasta no seu computador e coloque este arquivo index.html dentro dela.
+       c. Arraste a pasta inteira para a área tracejada no site do Netlify.
+       d. O Netlify vai gerar um link (ex: seunegocio.netlify.app).
+       Alternativamente, você pode usar o GitHub Pages se for familiarizado com Git.
+       
+    3. COMO USAR AS DUAS TELAS:
+       - Para ver o PAINEL (onde você analisa as métricas), acesse o link normal gerado.
+         Exemplo: https://seunegocio.netlify.app
+       
+       - Para mandar para os CLIENTES avaliarem, adicione "?modo=avaliar" no final do link.
+         Exemplo: https://seunegocio.netlify.app/?modo=avaliar
+         (No painel, você tem um botão 'Copiar Link de Avaliação' que já gera esse link certo).
+         
+    4. O QUE ACONTECE COM AS NOTAS BAIXAS (1, 2 ou 3 estrelas)?
+       Neste código base (sem backend), a reclamação não é enviada de verdade para o e-mail, ela apenas é logada no console do navegador para demonstração.
+       Para que as reclamações cheguem no seu e-mail de verdade, você pode integrar um serviço gratuito como o formspree.io na função enviarFeedbackInterno() no final do código javascript.
+    -->
+</body>
+</html>
